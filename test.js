@@ -1,0 +1,25 @@
+const {test}=require('node:test'),assert=require('node:assert/strict');
+const d=require('./extension/core'),g=require('./extension/guard');
+const rows=d.parse('id,note\n001,late parcel\n1,invoice'),s=g.start(rows,1);
+const ok=s.entries.map(([k,v])=>[k,v,'其他']);
+const run=a=>g.restore(s,JSON.stringify(a));
+test('BOM and quoted delimiters',()=>assert.deepEqual(d.parse('\uFEFFa,b\r\n1,"a,b"'),[['a','b'],['1','a,b']]));
+test('escaped quotes',()=>assert.equal(d.parse('a\n"a""b"')[1][0],'a"b'));
+test('TSV',()=>assert.equal(d.parse('a\tb\n1\t2')[0].length,2));
+test('newline',()=>assert.equal(d.parse('a\n"a\nb"')[1][0],'a\nb'));
+for(const t of ['a,b\n1','a\n"','a\n"1"x','a\n1"','a\n\x00','a\n'+'1'.repeat(32768)])
+ test('bad csv '+t.length+' '+t.slice(-2),()=>assert.throws(()=>d.parse(t)));
+test('leading zeros',()=>assert.equal(d.inspect(rows).groups.length,1));
+test('long IDs',()=>assert.equal(d.project('202612120000001234'),'202612120000001000'));
+test('actual duplicate',()=>assert.equal(d.inspect([['x'],['1'],['1']]).groups.length,0));
+test('signed prefix',()=>assert.equal(d.inspect([['x'],['=2+2']]).warnings.length,1));
+test('mask',()=>assert(!s.entries.flat().includes('001')));
+test('no repeated key',()=>assert.notEqual(g.start(rows,1).entries[0][0],ok[0][0]));
+test('notices email',()=>assert.throws(()=>g.start([['x'],['a@example.org']],0)));
+test('shuffle',()=>assert.deepEqual(run([...ok].reverse()).map(r=>r[0]),['id','001','1']));
+for(const [k,v] of Object.entries({missing:ok.slice(1),duplicate:[ok[0],ok[0]],foreign:[['xxx','x','其他']],changed:[[ok[0][0],'x','其他'],ok[1]],invalid:[[ok[0][0],ok[0][1],'???'],ok[1]],structure:[42],object:{}}))test(k,()=>assert.throws(()=>run(v)));
+test('col',()=>assert.equal(d.col(26),'AA'));
+test('proposal',()=>assert.equal(g.classify(rows,0),'建议保留'));
+test('custom categories',()=>{const v=g.start(rows,1,'高,低');assert.equal(g.restore(v,JSON.stringify(v.entries.map(k=>[...k,'高'])))[1][2],'高')});
+test('reject duplicate categories',()=>assert.throws(()=>g.start(rows,1,'A,A')));
+test('cross-session rejection',()=>assert.throws(()=>g.restore(g.start(rows,1),JSON.stringify(ok))));

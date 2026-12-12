@@ -1,0 +1,20 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DigitProof · AI 回表校验</title><link rel="stylesheet" href="style.css">
+<header><strong>◈　DigitProof</strong><span>LOCAL ONLY　 /　 1.0</span></header>
+<main><p class="k">AI RED TEAM　　 /　　 FIELD TOOL 03</p>
+<h1>AI 分好类，订单对得上吗？</h1>
+<p>只给模型一列反馈和随机键。原表留在此页，刷新会清空。请人工清除正文中的姓名、地址和其他隐私。</p>
+<section><h2>01　检查原表</h2><div class="bar"><button id="demo">载入示例</button><label>打开 CSV / TSV<input id="file" type="file" accept=".csv,.tsv,.txt"></label><button id="scan">重新检查</button></div>
+<textarea id="source" spellcheck="false" placeholder="粘贴带表头的 CSV 或制表符文本"></textarea>
+<div id="stats"></div><div id="risks"></div>
+<p>按纯数字去前导零、超过 15 位的尾数置零模拟。仅提示风险，实际导入行为取决于软件设置。</p>
+<p>分类标签（用逗号分隔） <input id="labels" aria-label="分类标签" value="物流,售后,开票,其他"></p><div class="bar"><select id="column" aria-label="允许分享的列"></select><button id="create" class="green">生成 AI 任务 →</button><button id="original">仅导出原表</button></div>
+<p>本地小模型只建议列用途，不会自动选中。分享前请逐行检查。</p></section>
+<section id="task" hidden><h2>02　复制到你选择的 AI</h2>
+<textarea id="prompt" readonly></textarea><button id="copy">复制任务</button>
+<h2>03　粘贴 AI 返回的 JSON</h2><div class="bar"><button id="bad">模拟重复和漏行</button><button id="good">模拟正确乱序</button></div>
+<textarea id="answer" placeholder="在此粘贴返回结果"></textarea>
+<button class="green" id="check">核对并还原</button><button id="export" disabled>读回核验并下载 XLSX</button>
+<div id="result"></div><p>程序只核对键、原文和分类选项，不保证语义判断正确。请复核标签。导出全表为文本，不执行公式。</p></section>
+<aside id="status" role="status">本地运行 · 不连接模型接口</aside></main>
+<script src="core.js"></script><script src="guard.js"></script><script src="app.js"></script></html>
